@@ -16,6 +16,7 @@ from khargosh.config.schema import (
     ModelSettings,
     Models,
     ObservabilitySettings,
+    SandboxSettings,
     ToolSettings,
 )
 
@@ -29,5 +30,6 @@ __all__ = [
     "ModelSettings",
     "Models",
     "ObservabilitySettings",
+    "SandboxSettings",
     "ToolSettings",
 ]
