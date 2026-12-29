@@ -66,7 +66,9 @@ class ModelClient:
             text=message.content or "",
             tool_calls=list(message.tool_calls or []),
             finish_reason=choice.finish_reason,
-            reasoning=getattr(message, "reasoning_content", None),
+            # Providers put the thinking summary in different fields. Claude and Gemini (through
+            # LiteLLM) use "reasoning_content". Groq's gpt-oss models use "reasoning" (D49).
+            reasoning=getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             cost_usd=None if input_cost is None else input_cost + output_cost,
