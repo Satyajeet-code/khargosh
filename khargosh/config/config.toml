@@ -14,6 +14,10 @@ max_tokens = 8000
 timeout_seconds = 120
 max_output_chars = 20000
 
+[tools.sandbox]
+enabled = true
+extra_read_paths = []
+
 [observability]
 enabled = true
 
@@ -47,6 +51,13 @@ enabled = true
 # [tools.bash]
 #   timeout_seconds    A command that runs longer than this is stopped.
 #   max_output_chars   Longer output is cut in the middle, so the model sees the start and the end.
+#
+# [tools.sandbox]      Each command runs inside bubblewrap (D51). It sees the project and the
+#                      system programs. It has no network.
+#   enabled            false = commands run directly on your computer. Khargosh never does this
+#                      by itself: if the sandbox cannot start, Khargosh stops.
+#   extra_read_paths   More files or folders that commands can read (not change), for example:
+#                        ["~/projects/other-project"]
 #
 # [observability]
 #   enabled            Send traces to Langfuse. Tracing is off automatically

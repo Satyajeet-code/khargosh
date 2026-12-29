@@ -7,6 +7,7 @@ Each class matches one table in config.toml:
     [models.primary]     -> Models -> ModelSettings
     [models.secondary]   -> Models -> ModelSettings
     [tools.bash]         -> ToolSettings -> BashSettings
+    [tools.sandbox]      -> ToolSettings -> SandboxSettings
     [observability]      -> ObservabilitySettings
 
 Pydantic checks the file against these classes at start-up. A misspelled key
@@ -51,8 +52,14 @@ class BashSettings(_Strict):
     max_output_chars: int = Field(default=20000, ge=1000)
 
 
+class SandboxSettings(_Strict):
+    enabled: bool = True
+    extra_read_paths: list[str] = Field(default_factory=list)  # visible in the sandbox, read-only (D52)
+
+
 class ToolSettings(_Strict):
     bash: BashSettings = Field(default_factory=BashSettings)
+    sandbox: SandboxSettings = Field(default_factory=SandboxSettings)
 
 
 class ObservabilitySettings(_Strict):

@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import os
 import signal
+import sys
 import uuid
 
 from dotenv import load_dotenv
@@ -24,6 +25,7 @@ from khargosh.config import REPO_ROOT, Config, load_config
 from khargosh.loop import AgentLoop
 from khargosh.model import ModelClient, ModelError
 from khargosh.prompts import build_system_prompt
+from khargosh.sandbox import SandboxError
 from khargosh.schemas import StopReason, TurnResult
 from khargosh.tool_handle import ToolRunner
 
@@ -44,6 +46,7 @@ class TerminalApp:
         )
 
         print(f"Khargosh | model: {self.config.models.primary.model} | tracing: {'on' if tracing else 'off'}")
+        print(f"Sandbox: {'on' if self.config.tools.sandbox.enabled else 'OFF (see config.toml)'}")
         print(f"Working directory: {os.getcwd()}")
         print("Type /exit to quit.")
 
@@ -96,6 +99,8 @@ def main() -> None:
         asyncio.run(_run(app))
     except KeyboardInterrupt:
         print("\nStopped.")
+    except SandboxError as error:  # raised at start-up, before the first command (D51)
+        sys.exit(f"[sandbox error] {error}")
 
 
 async def _run(app: TerminalApp) -> None:

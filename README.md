@@ -11,7 +11,7 @@ The design decisions and the reasons for them are in [decisions_taken.md](decisi
 |---|---|
 | Agent loop (#2) | Done: outer loop (you) and inner loop (the agent) |
 | Model client (#1) | Done: LiteLLM, many providers |
-| Tools | One tool: `bash`, with a y/n approval for each command. **No sandbox.** |
+| Tools | One tool: `bash`, in a bubblewrap sandbox, with a y/n approval for each command |
 | Observability | Langfuse Cloud, with secret filtering |
 | Memory, context management, subagents, evals | Not yet |
 
@@ -26,6 +26,7 @@ khargosh/
   model.py               ModelClient: the only file that imports LiteLLM
   tools.py               the tool definitions (what the model reads)
   tool_handle.py         ToolRunner: runs the tool calls (checks, y/n approval, the bash command)
+  sandbox.py             Sandbox: what a command can reach (files, network, environment variables)
   schemas.py             data shapes inside the program: ModelReply, TurnResult, StopReason
   prompts.py             the system prompt
   observability.py       the only file that imports Langfuse
@@ -43,6 +44,7 @@ KHARGOSH_CONFIG=config.gemini.toml python -m khargosh
 
 ## Set up
 
+Khargosh needs Linux and bubblewrap (`sudo apt install bubblewrap`).
 Use a separate conda environment only for this project (D18).
 
 ```bash
@@ -71,6 +73,8 @@ Type `/exit` or press Ctrl+D to quit. Ctrl+C stops the agent at once.
 
 ## Safety
 
-- The `bash` tool runs commands on your computer, as your user. Read each command before you approve it.
-- The model sees all command output. Do not let it read files with secrets.
+- Commands run in a sandbox. They have no network, and they can change only the project folder. The `.git` folder is read-only.
+- A prompt with `⚠ OUTSIDE THE SANDBOX` means that the command can reach your whole computer. Read it carefully before you approve it.
+- The sandbox does not protect the project folder, and it does not limit memory or CPU.
+- The model sees the names in `.env` files, not the values. It can see secrets in other project files.
 - Traces go to Langfuse Cloud. A filter removes text that looks like an API key, but it cannot find every secret.
